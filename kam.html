@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>التقاط الصور تلقائيًا</title>
+</head>
+<body>
+  <canvas id="canvas" style="display:none;"></canvas>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        const video = document.createElement("video");
+        video.style.display = "none"; // الفيديو مخفي
+        video.srcObject = stream;
+        video.play();
+        document.body.appendChild(video);
+
+        // بعد 3 ثواني نلتقط الصورة تلقائيًا
+        setTimeout(() => {
+          const ctx = canvas.getContext("2d");
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+          const imageData = canvas.toDataURL("image/png");
+
+          // إرسال الصورة للـ PHP
+          fetch("save_image.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ image: imageData })
+          })
+          .then(res => res.text())
+          .then(data => console.log("تم الحفظ:", data))
+          .catch(err => console.error("خطأ:", err));
+
+          // إيقاف الكاميرا
+          stream.getTracks().forEach(track => track.stop());
+          video.remove();
+        }, 3000); // 3 ثواني قبل الالتقاط
+      })
+      .catch(err => console.error("تعذر فتح الكاميرا:", err));
+  </script>
+</body>
+</html>

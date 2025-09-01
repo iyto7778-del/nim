@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>معرض الصور</title>
+  <style>
+    #gallery img {
+      width: 300px;
+      margin: 10px;
+      border: 2px solid #ccc;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>كل الصور الملتقطة</h1>
+  <div id="gallery"></div>
+
+  <script>
+    const gallery = document.getElementById("gallery");
+
+    function loadImages() {
+      fetch("list_images.php")
+        .then(res => res.json())
+        .then(files => {
+          gallery.innerHTML = ""; // مسح الصور القديمة
+          files.forEach(file => {
+            const img = document.createElement("img");
+            img.src = file + "?time=" + new Date().getTime(); // منع الكاش
+            gallery.appendChild(img);
+          });
+        })
+        .catch(err => console.error("خطأ في تحميل الصور:", err));
+    }
+
+    loadImages(); // تحميل أول مرة
+    setInterval(loadImages, 5000); // تحديث كل 5 ثواني
+  </script>
+</body>
+</html>
